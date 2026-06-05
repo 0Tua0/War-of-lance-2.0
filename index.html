@@ -1,0 +1,852 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#0d0b08;
+  --bg2:#141108;
+  --bg3:#1c1810;
+  --bg4:#252015;
+  --border:#2e2618;
+  --border2:#3e3420;
+  --gold:#b8922a;
+  --gold2:#d4aa40;
+  --gold3:#f0cc70;
+  --gold-dim:#6a5218;
+  --red:#8b1a1a;
+  --red2:#c0392b;
+  --blue:#1a2a5a;
+  --blue2:#2e4a9a;
+  --blue3:#4a7adc;
+  --text:#c8b890;
+  --text2:#8a7a5a;
+  --text3:#5a4a2a;
+  --white:#f5ead8;
+}
+
+body{font-family:'EB Garamond',serif;background:var(--bg);color:var(--text);}
+
+.root{background:var(--bg);border:1px solid var(--border);overflow:hidden;position:relative;min-height:600px;}
+
+/* ========= CUTSCENE ========= */
+#cutscene{height:600px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.cs-art{flex:0 0 260px;position:relative;overflow:hidden;background:var(--bg2);}
+.cs-art-svg{width:100%;height:100%;}
+.cs-text-area{flex:1;padding:24px 32px 20px;display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid var(--border);}
+.cs-chapter{font-family:'Cinzel',serif;font-size:10px;color:var(--gold-dim);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.cs-narration{font-family:'EB Garamond',serif;font-size:15px;color:var(--text);line-height:1.8;font-style:italic;min-height:80px;}
+.cs-narration b{color:var(--gold2);font-style:normal;font-weight:600;}
+.cs-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;}
+.cs-dots{display:flex;gap:6px;}
+.cs-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);}
+.cs-dot.active{background:var(--gold);}
+.cs-btn{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:2px;background:transparent;border:1px solid var(--gold-dim);padding:7px 18px;cursor:pointer;transition:border-color .2s,color .2s;}
+.cs-btn:hover{border-color:var(--gold);color:var(--gold3);}
+.cs-skip{font-family:'Cinzel',serif;font-size:9px;color:var(--text3);letter-spacing:1px;background:none;border:none;cursor:pointer;}
+.cs-skip:hover{color:var(--text2);}
+
+/* ========= TITLE ========= */
+#title-scr{height:600px;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.title-frame{position:absolute;inset:16px;border:1px solid var(--border2);pointer-events:none;}
+.title-frame::before{content:'';position:absolute;inset:5px;border:1px solid var(--border);}
+.corner2{position:absolute;width:28px;height:28px;}
+.tc-tl{top:16px;left:16px;border-top:1px solid var(--gold-dim);border-left:1px solid var(--gold-dim);}
+.tc-tr{top:16px;right:16px;border-top:1px solid var(--gold-dim);border-right:1px solid var(--gold-dim);}
+.tc-bl{bottom:16px;left:16px;border-bottom:1px solid var(--gold-dim);border-left:1px solid var(--gold-dim);}
+.tc-br{bottom:16px;right:16px;border-bottom:1px solid var(--gold-dim);border-right:1px solid var(--gold-dim);}
+.title-eyebrow{font-family:'Cinzel',serif;font-size:10px;color:var(--gold-dim);letter-spacing:5px;text-transform:uppercase;margin-bottom:16px;}
+.title-main{font-family:'Cinzel Decorative',serif;font-size:38px;font-weight:700;color:var(--gold2);text-align:center;line-height:1.1;margin-bottom:8px;}
+.title-sub{font-family:'Cinzel',serif;font-size:13px;color:var(--gold-dim);letter-spacing:4px;margin-bottom:10px;}
+.title-rule{width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);margin:0 auto 36px;}
+.tmenu{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.tmb{width:200px;padding:10px 0;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;cursor:pointer;transition:all .15s;border:none;background:transparent;}
+.tmb.primary{background:var(--gold-dim);color:var(--white);border:1px solid var(--gold);}
+.tmb.primary:hover{background:var(--gold);color:var(--bg);}
+.tmb.secondary{color:var(--gold-dim);border:1px solid var(--border2);}
+.tmb.secondary:hover{border-color:var(--gold-dim);color:var(--text);}
+.tmb.ghost{color:var(--text3);border:1px solid var(--border);}
+.tmb.ghost:hover{color:var(--text2);}
+.title-lore{position:absolute;bottom:28px;font-family:'EB Garamond',serif;font-size:12px;color:var(--text3);font-style:italic;text-align:center;}
+
+/* ========= INSTRUCTIONS ========= */
+#instr-scr{height:600px;background:var(--bg);display:none;flex-direction:column;}
+#instr-scr.active{display:flex;}
+.instr-head{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.instr-ht{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);letter-spacing:1px;}
+.ibk{font-family:'Cinzel',serif;font-size:9px;color:var(--text3);letter-spacing:1px;background:var(--bg3);border:1px solid var(--border);padding:5px 12px;cursor:pointer;}
+.ibk:hover{color:var(--text2);border-color:var(--border2);}
+.instr-body{flex:1;overflow-y:auto;padding:20px 24px;}
+.isec{background:var(--bg2);border:1px solid var(--border);margin-bottom:12px;padding:14px 16px;}
+.isec h3{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:10px;}
+.isec p,.isec li{font-family:'EB Garamond',serif;font-size:13px;color:var(--text);line-height:1.7;}
+.isec ul{padding-left:16px;margin-top:4px;}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.icard{background:var(--bg3);border:1px solid var(--border);padding:10px;}
+.icard b{font-family:'Cinzel',serif;font-size:10px;color:var(--gold);display:block;margin-bottom:3px;letter-spacing:.5px;}
+.icard span{font-size:12px;color:var(--text2);}
+
+/* ========= MAP ========= */
+#map-scr{height:600px;background:var(--bg);display:none;}
+#map-scr.act2{display:block;}
+.map-topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:12px;height:46px;}
+.map-logo{font-family:'Cinzel',serif;font-size:13px;color:var(--gold);letter-spacing:1px;flex:1;}
+.mbadge{font-family:'Cinzel',serif;font-size:9px;color:var(--gold-dim);letter-spacing:1px;background:var(--bg3);border:1px solid var(--border);padding:3px 10px;}
+.mback{font-family:'Cinzel',serif;font-size:9px;color:var(--text3);letter-spacing:1px;background:transparent;border:1px solid var(--border);padding:4px 10px;cursor:pointer;}
+.mback:hover{color:var(--text2);border-color:var(--border2);}
+.map-body{display:grid;grid-template-columns:1fr 180px;height:554px;}
+.map-canvas{background:var(--bg2);position:relative;overflow:hidden;}
+.map-side{background:var(--bg);border-left:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;}
+.ms-label{font-family:'Cinzel',serif;font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:2px;}
+.leg-row{display:flex;align-items:center;gap:7px;font-family:'EB Garamond',serif;font-size:12px;color:var(--text2);}
+.leg-d{width:8px;height:8px;border-radius:50%;}
+.ncard{background:var(--bg2);border:1px solid var(--gold-dim);padding:10px;}
+.nc-name{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:.5px;margin-bottom:4px;}
+.nc-desc{font-family:'EB Garamond',serif;font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+.nc-engage{width:100%;padding:7px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--white);background:var(--red);border:1px solid var(--red2);cursor:pointer;}
+.nc-engage:hover{background:var(--red2);}
+.party-item{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.pi-badge{width:28px;height:28px;background:var(--blue);border:1px solid var(--blue2);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:8px;color:var(--blue3);flex-shrink:0;}
+.pi-n{font-family:'Cinzel',serif;font-size:9px;color:var(--gold-dim);}
+.pi-c{font-family:'EB Garamond',serif;font-size:10px;color:var(--text3);}
+
+/* ========= BATTLE ========= */
+#battle-scr{height:600px;background:var(--bg);display:none;flex-direction:column;}
+#battle-scr.act2{display:flex;}
+.b-topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:6px 14px;display:flex;align-items:center;gap:10px;height:44px;flex-shrink:0;}
+.b-loc{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:1px;flex:1;}
+.rtag{font-family:'Cinzel',serif;font-size:9px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);padding:2px 8px;letter-spacing:1px;}
+.ptag{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:3px 9px;border:1px solid;}
+.ptag.hero{color:#6adc6a;border-color:#2a6a2a;background:#0a1a0a;}
+.ptag.enemy{color:#dc6a6a;border-color:#6a2a2a;background:#1a0a0a;}
+.bk2{font-family:'Cinzel',serif;font-size:9px;color:var(--text3);letter-spacing:1px;background:transparent;border:1px solid var(--border);padding:3px 8px;cursor:pointer;}
+.bk2:hover{color:var(--text2);}
+
+.b-main{display:grid;grid-template-columns:1fr 200px;flex:1;overflow:hidden;min-height:0;}
+.field-wrap{background:var(--bg2);padding:7px;overflow:hidden;}
+.fgrid{display:grid;gap:1px;width:100%;height:100%;}
+.tile{border-radius:2px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;overflow:hidden;transition:filter .08s;}
+.tile:hover{filter:brightness(1.2);}
+.tile.plains{background:#1a2e10;}
+.tile.forest{background:#0e2008;}
+.tile.mountain{background:#2a2218;}
+.tile.ruins{background:#1e1810;}
+.tile.water{background:#0a1820;cursor:default;}
+.tile.sel{outline:2px solid var(--gold);outline-offset:-2px;}
+.tile.mv{outline:2px solid #3a8a3a;outline-offset:-2px;background:#0e2a0e !important;}
+.tile.atk{outline:2px solid #8a2a2a;outline-offset:-2px;background:#2a0a0a !important;}
+.uspr{position:absolute;inset:2px;border-radius:1px;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;font-family:'Cinzel',serif;z-index:2;border:1px solid;}
+.uspr.h{background:var(--blue);border-color:var(--blue2);color:var(--blue3);}
+.uspr.e{background:#3a0a0a;border-color:#6a1a1a;color:#dc6a6a;}
+.uspr.acted{opacity:.4;}
+.uhp{position:absolute;bottom:1px;left:1px;right:1px;height:2px;background:rgba(0,0,0,.5);overflow:hidden;}
+.uhpf{height:100%;}
+.uhpf.ok{background:#3a8a3a;}
+.uhpf.low{background:#8a7a1a;}
+.uhpf.crit{background:#8a1a1a;}
+.tdec{font-size:9px;opacity:.3;pointer-events:none;color:var(--text2);}
+
+.bside{background:var(--bg);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.portraits{display:flex;gap:3px;padding:8px 8px 6px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.ppip{flex:1;border:1px solid var(--border2);background:var(--bg3);padding:5px 3px;cursor:pointer;text-align:center;position:relative;transition:border-color .1s;}
+.ppip:hover{border-color:var(--gold-dim);}
+.ppip.on{border-color:var(--gold);background:var(--bg4);}
+.ppip.done{opacity:.35;}
+.ppip-a{font-family:'Cinzel',serif;font-size:7px;color:var(--text2);display:block;letter-spacing:.5px;}
+.ppip-hp{position:absolute;bottom:2px;left:2px;right:2px;height:2px;background:var(--bg);overflow:hidden;}
+.ppip-hf{height:100%;}
+.ppip-hf.ok{background:#3a8a3a;}
+.ppip-hf.low{background:#8a7a1a;}
+.ppip-hf.crit{background:#8a1a1a;}
+
+.hinfo{padding:9px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.hname{font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:.5px;margin-bottom:1px;}
+.hcls{font-family:'EB Garamond',serif;font-size:11px;color:var(--text3);margin-bottom:7px;font-style:italic;}
+.brow{display:flex;align-items:center;gap:5px;margin-bottom:3px;}
+.blbl{font-family:'Cinzel',serif;font-size:8px;color:var(--text3);letter-spacing:.5px;width:18px;}
+.btrk{flex:1;height:4px;background:var(--bg3);border:1px solid var(--border);overflow:hidden;}
+.bfill{height:100%;transition:width .2s;}
+.bfill.hp{background:#2a6a2a;}
+.bfill.mp{background:#2a3a8a;}
+.bfill.ap{background:var(--gold-dim);}
+.bval{font-family:'EB Garamond',serif;font-size:10px;color:var(--text3);width:26px;text-align:right;}
+
+.actpanel{padding:7px 8px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.abtn{padding:6px 3px;border:1px solid var(--border2);background:var(--bg2);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5px;color:var(--text3);cursor:pointer;text-align:center;transition:all .1s;}
+.abtn:hover:not(:disabled){border-color:var(--gold-dim);color:var(--gold-dim);}
+.abtn.on{border-color:var(--gold);background:var(--bg3);color:var(--gold);}
+.abtn:disabled{opacity:.25;cursor:not-allowed;}
+.abtn.ab{border-color:#2a1a5a;color:#6a5aaa;}
+.abtn.ab:hover:not(:disabled){border-color:#5a4aaa;color:#9a8adc;}
+.abtn.ab.on{background:#1a1030;border-color:#7a6adc;color:#b0a0ff;}
+.acost{display:block;font-size:7px;opacity:.6;margin-top:1px;}
+
+.logbox{flex:1;overflow-y:auto;padding:6px 8px;min-height:0;}
+.ll{font-family:'EB Garamond',serif;font-size:11px;color:var(--text3);line-height:1.5;padding:2px 0;border-bottom:1px solid var(--bg2);}
+.ll.hi{color:var(--gold);}
+.ll.dmg{color:#c04040;}
+.ll.mag{color:#7070cc;}
+.ll.hel{color:#3a8a3a;}
+.ll.sys{color:var(--text3);}
+
+.sfoot{padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;}
+.etbtn{width:100%;padding:8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--text);background:var(--bg3);border:1px solid var(--border2);cursor:pointer;transition:all .15s;}
+.etbtn:hover{border-color:var(--gold-dim);color:var(--gold);}
+
+/* OVERLAY */
+.ovlay{display:none;position:absolute;inset:0;background:rgba(5,4,2,.85);align-items:center;justify-content:center;z-index:50;}
+.ovlay.show{display:flex;}
+.ocard{background:var(--bg2);border:1px solid var(--gold-dim);padding:32px 40px;text-align:center;max-width:300px;width:100%;position:relative;}
+.ocard::before{content:'';position:absolute;inset:6px;border:1px solid var(--border);}
+.oico{font-size:28px;margin-bottom:10px;}
+.otitle{font-family:'Cinzel',serif;font-size:20px;color:var(--gold2);margin-bottom:6px;letter-spacing:1px;}
+.obody{font-family:'EB Garamond',serif;font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px;font-style:italic;}
+.oact{width:100%;padding:10px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--white);background:var(--red);border:1px solid var(--red2);cursor:pointer;}
+.oact:hover{background:var(--red2);}
+</style>
+
+<h2 style="position:absolute;left:-9999px;">War of the Lance — A Dragonlance Tactical RPG with cutscene intro, campaign map, and turn-based battles.</h2>
+
+<div class="root" id="root">
+
+<!-- ======== CUTSCENE ======== -->
+<div id="cutscene">
+  <div class="cs-art">
+    <svg class="cs-art-svg" id="cs-svg" viewBox="0 0 680 260" preserveAspectRatio="xMidYMid slice"></svg>
+  </div>
+  <div class="cs-text-area">
+    <div>
+      <div class="cs-chapter" id="cs-chapter">Chapter I — The War of the Lance</div>
+      <div class="cs-narration" id="cs-narration"></div>
+    </div>
+    <div class="cs-footer">
+      <div class="cs-dots" id="cs-dots"></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="cs-skip" onclick="skipCutscene()">Skip</button>
+        <button class="cs-btn" id="cs-next-btn" onclick="nextSlide()">Continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== TITLE ======== -->
+<div id="title-scr">
+  <div class="title-frame"></div>
+  <div class="corner2 tc-tl"></div><div class="corner2 tc-tr"></div>
+  <div class="corner2 tc-bl"></div><div class="corner2 tc-br"></div>
+  <div class="title-eyebrow">The Chronicles of Krynn</div>
+  <div class="title-main">War of<br>the Lance</div>
+  <div class="title-sub">Dragonlance</div>
+  <div class="title-rule"></div>
+  <div class="tmenu">
+    <button class="tmb primary" onclick="goMap()">Begin Campaign</button>
+    <button class="tmb secondary" onclick="goInstr()">How to Play</button>
+    <button class="tmb ghost" onclick="resetGame();goMap()">New Game</button>
+  </div>
+  <div class="title-lore">"From the darkness, the true gods have returned. The lance is forged.<br>Now the War of the Lance begins."</div>
+</div>
+
+<!-- ======== INSTRUCTIONS ======== -->
+<div id="instr-scr">
+  <div class="instr-head">
+    <div class="instr-ht">How to Play</div>
+    <button class="ibk" onclick="goTitle()">Back to Menu</button>
+  </div>
+  <div class="instr-body">
+    <div class="isec">
+      <h3>The Campaign</h3>
+      <p>You command the <b style="color:var(--gold2);font-style:normal;">Heroes of the Lance</b> across five battles on Ansalon. Start at Solace. Win battles to unlock new regions. Reach the Dragon Throne to end the war.</p>
+    </div>
+    <div class="isec">
+      <h3>Battle Flow</h3>
+      <p>Each battle is turn-based. On your turn, activate each hero:</p>
+      <ul>
+        <li>Click a <b style="color:var(--gold2);font-style:normal;">hero portrait</b> at the top of the sidebar to select them</li>
+        <li>Press an action, then click the glowing tile on the battlefield</li>
+        <li>Once all heroes are done, press <b style="color:var(--gold2);font-style:normal;">End Turn</b> — enemies move next</li>
+        <li>Defeat all enemies to claim victory</li>
+      </ul>
+    </div>
+    <div class="isec">
+      <h3>The Four Actions</h3>
+      <div class="igrid">
+        <div class="icard"><b>Move — 1 AP</b><span>Green tiles show where you can walk. Each hero has a different movement range.</span></div>
+        <div class="icard"><b>Attack — 2 AP</b><span>Highlights adjacent enemies in red. Click one to strike with your weapon.</span></div>
+        <div class="icard"><b>Ability — varies</b><span>Each hero has a unique power. Raistlin's Fireball, Goldmoon's Heal, and more.</span></div>
+        <div class="icard"><b>Wait — Free</b><span>End this hero's turn without acting. Useful for holding position.</span></div>
+      </div>
+    </div>
+    <div class="isec">
+      <h3>Your Heroes</h3>
+      <ul>
+        <li><b style="color:var(--gold2);font-style:normal;">Tanis Half-Elven</b> — Twin Shot hits two enemies within range</li>
+        <li><b style="color:var(--gold2);font-style:normal;">Raistlin Majere</b> — Fireball damages up to three foes at once</li>
+        <li><b style="color:var(--gold2);font-style:normal;">Caramon Majere</b> — Shield Bash delivers a devastating melee blow</li>
+        <li><b style="color:var(--gold2);font-style:normal;">Tasslehoff Burrfoot</b> — Backstab deals massive critical damage</li>
+        <li><b style="color:var(--gold2);font-style:normal;">Goldmoon</b> — Heal restores your most wounded ally</li>
+      </ul>
+    </div>
+    <div style="text-align:center;padding-top:4px;">
+      <button class="tmb primary" style="width:auto;padding:10px 28px;" onclick="goMap()">Enter Ansalon</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== MAP ======== -->
+<div id="map-scr">
+  <div class="map-topbar">
+    <div class="map-logo">Ansalon — Campaign Map</div>
+    <div class="mbadge" id="map-badge">0 / 5 Battles Won</div>
+    <button class="mback" onclick="goInstr()">How to Play</button>
+    <button class="mback" onclick="goTitle()">Menu</button>
+  </div>
+  <div class="map-body">
+    <div class="map-canvas">
+      <svg width="100%" height="100%" viewBox="0 0 460 554" id="map-svg"></svg>
+      <div id="map-tip" style="position:absolute;display:none;background:var(--bg2);border:1px solid var(--border2);padding:9px 12px;pointer-events:none;min-width:140px;z-index:10;">
+        <div id="tip-t" style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold);margin-bottom:3px;"></div>
+        <div id="tip-d" style="font-family:'EB Garamond',serif;font-size:11px;color:var(--text2);line-height:1.4;font-style:italic;"></div>
+      </div>
+    </div>
+    <div class="map-side">
+      <div class="ms-label">Legend</div>
+      <div class="leg-row"><div class="leg-d" style="background:#2a7a2a;"></div>Available</div>
+      <div class="leg-row"><div class="leg-d" style="background:var(--gold);"></div>Selected</div>
+      <div class="leg-row"><div class="leg-d" style="background:#444;"></div>Locked</div>
+      <div class="leg-row"><div class="leg-d" style="background:#3a2a8a;"></div>Complete</div>
+      <div style="border-top:1px solid var(--border);margin:6px 0;"></div>
+      <div class="ms-label">Your Party</div>
+      <div id="party-list"></div>
+      <div style="flex:1;"></div>
+      <div id="node-info" style="display:none;">
+        <div class="ncard">
+          <div class="nc-name" id="ni-name"></div>
+          <div class="nc-desc" id="ni-desc"></div>
+          <button class="nc-engage" onclick="launchBattle()">Enter Battle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== BATTLE ======== -->
+<div id="battle-scr">
+  <div class="b-topbar">
+    <div class="b-loc" id="b-title">Battle</div>
+    <div class="rtag" id="b-round">Round 1</div>
+    <div class="ptag hero" id="b-phase">Hero Phase</div>
+    <button class="bk2" onclick="goInstr()">Help</button>
+    <button class="bk2" onclick="goMap()">Map</button>
+  </div>
+  <div class="b-main">
+    <div class="field-wrap"><div class="fgrid" id="fgrid"></div></div>
+    <div class="bside">
+      <div class="portraits" id="portraits"></div>
+      <div class="hinfo">
+        <div class="hname" id="hi-name">Select a hero</div>
+        <div class="hcls" id="hi-cls">Choose a portrait above</div>
+        <div class="brow"><div class="blbl">HP</div><div class="btrk"><div class="bfill hp" id="f-hp" style="width:0%"></div></div><div class="bval" id="v-hp">—</div></div>
+        <div class="brow"><div class="blbl">MP</div><div class="btrk"><div class="bfill mp" id="f-mp" style="width:0%"></div></div><div class="bval" id="v-mp">—</div></div>
+        <div class="brow"><div class="blbl">AP</div><div class="btrk"><div class="bfill ap" id="f-ap" style="width:0%"></div></div><div class="bval" id="v-ap">—</div></div>
+      </div>
+      <div class="actpanel">
+        <div class="agrid">
+          <button class="abtn" id="a-mv" onclick="setMode('move')" disabled>Move<span class="acost">1 AP</span></button>
+          <button class="abtn" id="a-at" onclick="setMode('attack')" disabled>Attack<span class="acost">2 AP</span></button>
+          <button class="abtn ab" id="a-ab" onclick="doAbility()" disabled><span id="ab-n">Ability</span><span class="acost" id="ab-c">—</span></button>
+          <button class="abtn" id="a-wt" onclick="doWait()" disabled>Wait<span class="acost">Free</span></button>
+        </div>
+      </div>
+      <div class="logbox" id="logbox"></div>
+      <div class="sfoot"><button class="etbtn" onclick="endTurn()">End Turn</button></div>
+    </div>
+  </div>
+  <div class="ovlay" id="ov"><div class="ocard"><div class="oico" id="oi"></div><div class="otitle" id="ot"></div><div class="obody" id="ob"></div><button class="oact" id="oa" onclick="ovAct()"></button></div></div>
+</div>
+
+</div><!-- /root -->
+
+<script>
+/* ============================================================
+   CUTSCENE DATA
+============================================================ */
+const SLIDES = [
+  {
+    chapter: 'Chapter I — The War of the Lance',
+    text: 'For three hundred years, the <b>true gods</b> abandoned Krynn. Magic faded. The Kingpriest of Istar demanded godhood — and the gods answered with the <b>Cataclysm</b>, a rain of fire that broke the world.',
+    scene: 'cataclysm'
+  },
+  {
+    chapter: 'Chapter I — The War of the Lance',
+    text: 'Now a new evil stirs. <b>Takhisis, Queen of Darkness</b>, has returned. Her Dragonarmies — legions of draconians, humans, and dragons — sweep across Ansalon in a tide of fire and shadow.',
+    scene: 'army'
+  },
+  {
+    chapter: 'Chapter I — The War of the Lance',
+    text: 'At the village of <b>Solace</b>, a group of old companions reunite at the Inn of the Last Home. Tanis Half-Elven. Raistlin Majere. Caramon. Tasslehoff. Goldmoon — who carries something extraordinary: a <b>blue crystal staff</b>.',
+    scene: 'tavern'
+  },
+  {
+    chapter: 'Chapter I — The War of the Lance',
+    text: 'The staff holds the power of <b>Mishakal</b>, goddess of healing — proof the true gods have returned. But the Dragonarmies want it. The heroes must flee… and in fleeing, discover they are <b>the last hope of Ansalon</b>.',
+    scene: 'heroes'
+  },
+  {
+    chapter: 'The War Begins',
+    text: 'The Dragonarmy descends on Solace. The inn burns. The companions take up arms — not knowing that this moment will reshape the world. <b>The War of the Lance has begun.</b>',
+    scene: 'war'
+  }
+];
+
+const SCENE_COLORS = {
+  cataclysm:['#3a1a08','#5a2a0a','#8a3a10','#1a0e08','#2a1a0e'],
+  army:      ['#0a0e1a','#1a1a2a','#2a2a3a','#0e0e18','#1a1a22'],
+  tavern:    ['#1a1008','#2a1c0e','#3a2818','#241a10','#1a140c'],
+  heroes:    ['#0a1408','#1a2a10','#0e1e08','#182a10','#0e180a'],
+  war:       ['#1a0808','#2a1010','#3a1818','#1e0e0e','#280e0e']
+};
+
+let csIdx = 0;
+
+function drawScene(scene) {
+  const svg = document.getElementById('cs-svg');
+  const cols = SCENE_COLORS[scene] || SCENE_COLORS.cataclysm;
+  let html = '';
+
+  if (scene === 'cataclysm') {
+    html = `
+      <rect width="680" height="260" fill="${cols[0]}"/>
+      <ellipse cx="340" cy="260" rx="300" ry="180" fill="${cols[1]}" opacity=".6"/>
+      <ellipse cx="340" cy="280" rx="200" ry="120" fill="${cols[2]}" opacity=".5"/>
+      ${Array.from({length:18},(_,i)=>{
+        const x=40+i*36, y=40+Math.sin(i*0.9)*30, h=60+Math.random()*80;
+        return `<rect x="${x}" y="${y}" width="4" height="${h}" fill="#e8901a" opacity="${.15+Math.random()*.3}" rx="2"/>`;
+      }).join('')}
+      <rect x="0" y="180" width="680" height="80" fill="${cols[3]}" opacity=".8"/>
+      <ellipse cx="120" cy="190" rx="60" ry="30" fill="${cols[4]}" opacity=".9"/>
+      <ellipse cx="520" cy="195" rx="80" ry="35" fill="${cols[4]}" opacity=".9"/>
+      <text x="340" y="50" text-anchor="middle" font-family="Cinzel,serif" font-size="13" fill="#e8901a" opacity=".8" letter-spacing="3">THE CATACLYSM</text>
+    `;
+  } else if (scene === 'army') {
+    html = `
+      <rect width="680" height="260" fill="${cols[0]}"/>
+      <ellipse cx="340" cy="120" rx="260" ry="80" fill="${cols[1]}" opacity=".5"/>
+      ${Array.from({length:30},(_,i)=>{
+        const x=20+i*22;
+        return `<rect x="${x}" y="${150+Math.sin(i*.7)*10}" width="8" height="40" fill="${cols[2]}" opacity=".6" rx="1"/>
+                <polygon points="${x+4},${145+Math.sin(i*.7)*10} ${x},${155+Math.sin(i*.7)*10} ${x+8},${155+Math.sin(i*.7)*10}" fill="#8a2a2a" opacity=".5"/>`;
+      }).join('')}
+      <rect x="0" y="200" width="680" height="60" fill="${cols[3]}"/>
+      <text x="340" y="48" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#6a6aaa" opacity=".9" letter-spacing="3">THE DRAGONARMIES MARCH</text>
+      <ellipse cx="340" cy="80" rx="40" ry="28" fill="#1a1a3a" stroke="#3a3a6a" stroke-width="1" opacity=".8"/>
+      <polygon points="340,40 320,75 360,75" fill="#2a2a5a" opacity=".6"/>
+    `;
+  } else if (scene === 'tavern') {
+    html = `
+      <rect width="680" height="260" fill="${cols[0]}"/>
+      <rect x="160" y="60" width="360" height="180" fill="${cols[1]}" rx="2"/>
+      <rect x="180" y="80" width="320" height="140" fill="${cols[2]}" rx="1" opacity=".7"/>
+      ${Array.from({length:6},(_,i)=>`<rect x="${200+i*50}" y="180" width="30" height="40" fill="${cols[0]}" rx="1"/>`).join('')}
+      <ellipse cx="340" cy="120" rx="20" ry="24" fill="#c8922a" opacity=".3"/>
+      <rect x="300" y="100" width="80" height="8" fill="#c8922a" opacity=".15" rx="4"/>
+      <rect x="0" y="220" width="680" height="40" fill="${cols[3]}"/>
+      <text x="340" y="48" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#c8922a" opacity=".9" letter-spacing="3">INN OF THE LAST HOME — SOLACE</text>
+    `;
+  } else if (scene === 'heroes') {
+    html = `
+      <rect width="680" height="260" fill="${cols[0]}"/>
+      <rect x="0" y="180" width="680" height="80" fill="${cols[1]}" opacity=".8"/>
+      ${[
+        {x:80,label:'TANIS'},{x:180,label:'RAIST'},{x:280,label:'CAR'},{x:380,label:'TAS'},{x:480,label:'GLM'}
+      ].map(h=>`
+        <rect x="${h.x-20}" y="80" width="40" height="100" fill="#1a2a5a" stroke="#2e4a9a" stroke-width="1" rx="1" opacity=".8"/>
+        <ellipse cx="${h.x}" cy="75" rx="16" ry="18" fill="#1a2a5a" stroke="#2e4a9a" stroke-width="1" opacity=".9"/>
+        <text x="${h.x}" y="200" text-anchor="middle" font-family="Cinzel,serif" font-size="9" fill="#c8922a" letter-spacing="1">${h.label}</text>
+      `).join('')}
+      <ellipse cx="580" cy="130" rx="24" ry="24" fill="#1a3a5a" stroke="#2a7aaa" stroke-width="1" opacity=".7"/>
+      <text x="580" y="135" text-anchor="middle" font-family="Cinzel,serif" font-size="8" fill="#4a9adc">STAFF</text>
+      <text x="340" y="45" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#c8922a" opacity=".9" letter-spacing="3">THE HEROES OF THE LANCE</text>
+    `;
+  } else if (scene === 'war') {
+    html = `
+      <rect width="680" height="260" fill="${cols[0]}"/>
+      <rect x="0" y="160" width="680" height="100" fill="${cols[1]}"/>
+      ${Array.from({length:12},(_,i)=>`
+        <rect x="${i*58}" y="${130+Math.sin(i)*20}" width="40" height="30" fill="${cols[2]}" opacity=".6" rx="1"/>
+        <rect x="${i*58+15}" y="${115+Math.sin(i)*20}" width="10" height="20" fill="#8a2a2a" opacity=".5"/>
+      `).join('')}
+      <ellipse cx="340" cy="80" rx="120" ry="50" fill="#3a1a08" opacity=".6"/>
+      <ellipse cx="340" cy="80" rx="80" ry="30" fill="#c8401a" opacity=".25"/>
+      <text x="340" y="45" text-anchor="middle" font-family="Cinzel,serif" font-size="13" fill="#c04030" opacity=".9" letter-spacing="4">WAR BEGINS</text>
+      <text x="340" y="220" text-anchor="middle" font-family="Cinzel Decorative,serif" font-size="9" fill="#c8922a" opacity=".6" letter-spacing="2">DEFEND ANSALON</text>
+    `;
+  }
+  svg.innerHTML = html;
+}
+
+function renderDots() {
+  document.getElementById('cs-dots').innerHTML = SLIDES.map((_,i) =>
+    `<div class="cs-dot ${i===csIdx?'active':''}"></div>`
+  ).join('');
+}
+
+function renderSlide() {
+  const s = SLIDES[csIdx];
+  document.getElementById('cs-chapter').textContent = s.chapter;
+  document.getElementById('cs-narration').innerHTML = s.text;
+  document.getElementById('cs-next-btn').textContent = csIdx < SLIDES.length - 1 ? 'Continue' : 'Begin';
+  drawScene(s.scene);
+  renderDots();
+}
+
+function nextSlide() {
+  if (csIdx < SLIDES.length - 1) { csIdx++; renderSlide(); }
+  else goTitle();
+}
+
+function skipCutscene() { goTitle(); }
+
+/* ============================================================
+   SCREEN NAV
+============================================================ */
+function hideAll() {
+  ['cutscene','title-scr','instr-scr','map-scr','battle-scr'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.display = 'none';
+    el.classList && el.classList.remove('act2');
+  });
+}
+function goTitle() {
+  hideAll();
+  const t = document.getElementById('title-scr');
+  t.style.display = 'flex';
+}
+function goInstr() {
+  hideAll();
+  const el = document.getElementById('instr-scr');
+  el.style.display = 'flex';
+}
+function goMap() {
+  hideAll();
+  document.getElementById('map-scr').style.display = 'block';
+  renderMap(); renderParty();
+  document.getElementById('map-badge').textContent = G.wins + ' / 5 Battles Won';
+}
+function goBattle() {
+  hideAll();
+  document.getElementById('battle-scr').style.display = 'flex';
+}
+
+/* ============================================================
+   GAME DATA
+============================================================ */
+const HEROES = [
+  {id:'tanis',n:'Tanis Half-Elven',cls:'Ranger / Leader',abbr:'TAN',hp:42,mhp:42,mp:12,mmp:12,ap:4,map:4,mv:3,atk:9,ab:'Twin Shot',abc:3,abt:'mp'},
+  {id:'raist',n:'Raistlin Majere',cls:'Black Robe Mage',abbr:'RAI',hp:22,mhp:22,mp:30,mmp:30,ap:3,map:3,mv:2,atk:4,ab:'Fireball',abc:6,abt:'mp'},
+  {id:'cara',n:'Caramon Majere',cls:'Fighter',abbr:'CAR',hp:58,mhp:58,mp:0,mmp:1,ap:4,map:4,mv:3,atk:13,ab:'Shield Bash',abc:2,abt:'ap'},
+  {id:'tas',n:'Tasslehoff Burrfoot',cls:'Kender Rogue',abbr:'TAS',hp:28,mhp:28,mp:8,mmp:8,ap:5,map:5,mv:4,atk:6,ab:'Backstab',abc:1,abt:'ap'},
+  {id:'gold',n:'Goldmoon',cls:'Cleric of Mishakal',abbr:'GLM',hp:30,mhp:30,mp:26,mmp:26,ap:3,map:3,mv:3,atk:5,ab:'Heal',abc:5,abt:'mp'},
+];
+const SCENARIOS = [
+  {id:'solace',name:'Defense of Solace',desc:'The Dragonarmy descends on Solace. Hold the line.',cols:8,rows:6,unlocks:['xak','haven'],
+   terrain:'ppffrrppprrrffppppppwwppppwwppppffffpppppppppppp'.split('').map(c=>({'p':'plains','f':'forest','r':'ruins','w':'water','m':'mountain'}[c]||'plains')),
+   hpos:[{r:2,c:0},{r:4,c:0},{r:1,c:1},{r:3,c:1},{r:5,c:0}],
+   enemies:[{n:'Baaz Draconian',abbr:'BAZ',hp:24,mhp:24,atk:7,mv:3,r:1,c:6},{n:'Kapak Draconian',abbr:'KAP',hp:20,mhp:20,atk:9,mv:4,r:3,c:7},{n:'Dragon Soldier',abbr:'SOL',hp:28,mhp:28,atk:8,mv:2,r:5,c:6}]},
+  {id:'xak',name:'Ruins of Xak Tsaroth',desc:'Khisanth guards the Disks of Mishakal in shadow.',cols:9,rows:6,unlocks:['pax'],
+   terrain:'rrrwwrrrprrrwwrrrrprrrrrrrrrpprrrfrrrrppprrrrrrrrrrprrrp'.split('').map(c=>({'p':'plains','f':'forest','r':'ruins','w':'water','m':'mountain'}[c]||'ruins')),
+   hpos:[{r:0,c:0},{r:2,c:0},{r:4,c:0},{r:1,c:0},{r:3,c:1}],
+   enemies:[{n:'Khisanth',abbr:'DRG',hp:65,mhp:65,atk:15,mv:3,r:2,c:7},{n:'Draconian Guard',abbr:'GRD',hp:20,mhp:20,atk:7,mv:3,r:4,c:8},{n:'Shadow Priest',abbr:'PRI',hp:16,mhp:16,atk:6,mv:2,r:0,c:8}]},
+  {id:'haven',name:'Gateway of Haven',desc:'The enslaved cry out. Answer them.',cols:8,rows:6,unlocks:['pax'],
+   terrain:'pppprrpppprrrrpppprrppppppppppppffppppppffpppppppp'.split('').map(c=>({'p':'plains','f':'forest','r':'ruins','w':'water','m':'mountain'}[c]||'plains')),
+   hpos:[{r:0,c:0},{r:2,c:0},{r:4,c:0},{r:1,c:1},{r:3,c:0}],
+   enemies:[{n:'Highlord Captain',abbr:'CAP',hp:36,mhp:36,atk:11,mv:2,r:2,c:6},{n:'Dragon Soldier',abbr:'SO1',hp:26,mhp:26,atk:8,mv:3,r:0,c:7},{n:'Dragon Soldier',abbr:'SO2',hp:26,mhp:26,atk:8,mv:3,r:4,c:7}]},
+  {id:'pax',name:'Pax Tharkas',desc:'Breach Verminaard\'s fortress. End the occupation.',cols:9,rows:7,unlocks:['finale'],
+   terrain:'mmmmrrrrmmrrrrrrmmmrrrrrrmmmrpprrrmmppppprrmmpprrrmmmmpprrmmmmmrrrmm'.split('').map(c=>({'p':'plains','f':'forest','r':'ruins','w':'water','m':'mountain'}[c]||'mountain')),
+   hpos:[{r:3,c:0},{r:5,c:0},{r:1,c:0},{r:6,c:0},{r:2,c:1}],
+   enemies:[{n:'Verminaard',abbr:'VRM',hp:55,mhp:55,atk:14,mv:2,r:3,c:7},{n:'Red Dragon',abbr:'RDG',hp:48,mhp:48,atk:17,mv:3,r:1,c:8},{n:'Elite Guard',abbr:'EL1',hp:32,mhp:32,atk:10,mv:2,r:5,c:6},{n:'Elite Guard',abbr:'EL2',hp:32,mhp:32,atk:10,mv:2,r:2,c:6}]},
+  {id:'finale',name:'The Dragon Throne',desc:'Takhisis herself. Wield the dragonlances or fall forever.',cols:10,rows:8,unlocks:[],
+   terrain:'rrrrrrrrrrrmmrrrrrmrrrrrrrrmrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmrrrrrrrrmrrrrrrrrrr'.split('').map(c=>({'p':'plains','f':'forest','r':'ruins','w':'water','m':'mountain'}[c]||'ruins')),
+   hpos:[{r:3,c:0},{r:5,c:0},{r:1,c:0},{r:7,c:0},{r:4,c:1}],
+   enemies:[{n:'Dragon Highlord',abbr:'HLD',hp:52,mhp:52,atk:12,mv:2,r:3,c:8},{n:'Blue Dragon',abbr:'BDG',hp:58,mhp:58,atk:19,mv:4,r:1,c:9},{n:'Red Dragon',abbr:'RDG',hp:58,mhp:58,atk:19,mv:4,r:5,c:9},{n:'Takhisis',abbr:'TAK',hp:80,mhp:80,atk:22,mv:3,r:4,c:9}]}
+];
+const MAP_NODES = [
+  {id:'solace',label:'Solace',x:200,y:80,type:'start'},
+  {id:'xak',label:'Xak Tsaroth',x:100,y:210,type:'mid'},
+  {id:'haven',label:'Haven',x:310,y:210,type:'mid'},
+  {id:'pax',label:'Pax Tharkas',x:205,y:340,type:'hard'},
+  {id:'finale',label:'Dragon Throne',x:205,y:470,type:'final'},
+];
+const MAP_EDGES = [['solace','xak'],['solace','haven'],['xak','pax'],['haven','pax'],['pax','finale']];
+
+let G;
+function resetGame() {
+  G = {heroes:HEROES.map(h=>({...h})),unlocked:['solace'],completed:[],wins:0,activeSc:null,enemies:[],sel:null,mode:null,round:1,phase:'hero',busy:false,logs:[],selNode:null};
+}
+resetGame();
+
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const dist = (a,b) => Math.abs(a.r-b.r)+Math.abs(a.c-b.c);
+const heroAt = (r,c) => G.heroes.find(h=>h.r===r&&h.c===c&&h.hp>0);
+const enemAt = (r,c) => G.enemies.find(e=>e.r===r&&e.c===c&&e.hp>0);
+const anyAt = (r,c) => heroAt(r,c)||enemAt(r,c);
+
+function log(m,cls='') {
+  G.logs.unshift({m,cls}); if(G.logs.length>60)G.logs.pop();
+  const el = document.getElementById('logbox');
+  if(el) el.innerHTML = G.logs.map(l=>`<div class="ll ${l.cls}">${l.m}</div>`).join('');
+}
+
+/* MAP */
+function renderMap() {
+  const svg = document.getElementById('map-svg'); svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+  const mk = (tag,a) => { const e=document.createElementNS(ns,tag); Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v)); return e; };
+  MAP_EDGES.forEach(([a,b]) => {
+    const na=MAP_NODES.find(n=>n.id===a), nb=MAP_NODES.find(n=>n.id===b);
+    svg.appendChild(mk('line',{x1:na.x,y1:na.y,x2:nb.x,y2:nb.y,stroke:'#3e3420','stroke-width':'1.5','stroke-dasharray':'5 4','stroke-linecap':'round'}));
+  });
+  MAP_NODES.forEach(n => {
+    const done=G.completed.includes(n.id), avail=G.unlocked.includes(n.id)&&!done, locked=!G.unlocked.includes(n.id)&&!done, sel=G.selNode===n.id;
+    const r=n.type==='final'?24:n.type==='hard'?20:16;
+    const fill=done?'#1a1a4a':sel?'#3a2a08':avail?'#0e2a0e':'#181410';
+    const stroke=done?'#3a3a8a':sel?'#b8922a':avail?'#2a6a2a':'#3e3420';
+    const g=document.createElementNS(ns,'g');
+    if(!locked&&!done){ g.style.cursor='pointer'; g.addEventListener('click',()=>selectNode(n.id)); g.addEventListener('mouseenter',()=>tipShow(n)); g.addEventListener('mouseleave',()=>{document.getElementById('map-tip').style.display='none';}); }
+    g.appendChild(mk('circle',{cx:n.x,cy:n.y,r:r+4,fill:'transparent',stroke,['stroke-width']:'1',opacity:'.5'}));
+    g.appendChild(mk('circle',{cx:n.x,cy:n.y,r,fill,stroke,['stroke-width']:'1.5'}));
+    const sym=mk('text',{x:n.x,y:n.y+5,'text-anchor':'middle','font-size':'11','font-family':'Cinzel,serif','fill':done?'#6a6aaa':avail?'#4a9a4a':sel?'#d4aa40':'#4a3a20'});
+    sym.textContent=done?'✓':n.type==='final'?'★':n.type==='hard'?'!':'●';
+    g.appendChild(sym);
+    const lbl=mk('text',{x:n.x,y:n.y+r+14,'text-anchor':'middle','font-size':'10','font-family':'Cinzel,serif','fill':done?'#6a6aaa':avail?'#4a8a4a':locked?'#3e3420':sel?'#d4aa40':'#4a3a20'});
+    lbl.textContent=n.label; g.appendChild(lbl);
+    svg.appendChild(g);
+  });
+}
+
+function selectNode(id) {
+  if(!G.unlocked.includes(id)||G.completed.includes(id)) return;
+  G.selNode=id;
+  const sc=SCENARIOS.find(s=>s.id===id);
+  document.getElementById('node-info').style.display='block';
+  document.getElementById('ni-name').textContent=sc.name;
+  document.getElementById('ni-desc').textContent=sc.desc;
+  renderMap();
+}
+
+function tipShow(n) {
+  const sc=SCENARIOS.find(s=>s.id===n.id);
+  const tip=document.getElementById('map-tip');
+  document.getElementById('tip-t').textContent=n.label;
+  document.getElementById('tip-d').textContent=sc?sc.desc:'';
+  tip.style.display='block'; tip.style.left=(n.x+30)+'px'; tip.style.top=Math.max(8,n.y-16)+'px';
+}
+
+function renderParty() {
+  document.getElementById('party-list').innerHTML = G.heroes.map(h=>`
+    <div class="party-item">
+      <div class="pi-badge">${h.abbr}</div>
+      <div><div class="pi-n">${h.n.split(' ')[0]}</div><div class="pi-c">${h.cls}</div></div>
+    </div>`).join('');
+}
+
+/* BATTLE */
+function launchBattle() {
+  const id=G.selNode; if(!id) return;
+  const sc=SCENARIOS.find(s=>s.id===id); if(!sc) return;
+  G.activeSc=id;
+  G.enemies=sc.enemies.map((e,i)=>({...e,id:'e'+i,acted:false}));
+  G.heroes.forEach((h,i)=>{ const p=sc.hpos[i]||{r:i,c:0}; h.r=p.r; h.c=p.c; h.ap=h.map; h.acted=false; });
+  G.round=1; G.phase='hero'; G.sel=null; G.mode=null; G.logs=[]; G.busy=false;
+  document.getElementById('b-title').textContent=sc.name;
+  document.getElementById('b-round').textContent='Round 1';
+  document.getElementById('b-phase').textContent='Hero Phase';
+  document.getElementById('b-phase').className='ptag hero';
+  document.getElementById('ov').classList.remove('show');
+  const fg=document.getElementById('fgrid');
+  fg.style.gridTemplateColumns=`repeat(${sc.cols},1fr)`;
+  fg.style.gridTemplateRows=`repeat(${sc.rows},1fr)`;
+  goBattle();
+  log(sc.desc,'hi'); log('Select a hero portrait, then choose an action.','sys');
+  renderBattle(); renderSide();
+}
+
+function getMv() {
+  const s=G.sel; if(!s||G.mode!=='move') return [];
+  const sc=SCENARIOS.find(x=>x.id===G.activeSc);
+  const res=[];
+  for(let i=0;i<sc.cols*sc.rows;i++){
+    const r=Math.floor(i/sc.cols),c=i%sc.cols;
+    if((sc.terrain[i]||'plains')==='water') continue;
+    if(dist(s,{r,c})>0&&dist(s,{r,c})<=s.mv&&!anyAt(r,c)) res.push(i);
+  }
+  return res;
+}
+
+function getAtk() {
+  const s=G.sel; if(!s||G.mode!=='attack') return [];
+  const sc=SCENARIOS.find(x=>x.id===G.activeSc);
+  return G.enemies.filter(e=>e.hp>0&&dist(s,e)<=1).map(e=>e.r*sc.cols+e.c);
+}
+
+function renderBattle() {
+  const sc=SCENARIOS.find(x=>x.id===G.activeSc); if(!sc) return;
+  const fg=document.getElementById('fgrid'); fg.innerHTML='';
+  const mv=getMv(), atk=getAtk();
+  for(let i=0;i<sc.cols*sc.rows;i++){
+    const r=Math.floor(i/sc.cols),c=i%sc.cols,t=sc.terrain[i]||'plains';
+    const div=document.createElement('div'); div.className='tile '+t;
+    const s=G.sel;
+    if(s&&s.r===r&&s.c===c&&G.heroes.includes(s)) div.classList.add('sel');
+    else if(mv.includes(i)) div.classList.add('mv');
+    else if(atk.includes(i)) div.classList.add('atk');
+    if(t!=='water') div.onclick=()=>tileClick(i);
+    const u=anyAt(r,c);
+    if(u){
+      const sp=document.createElement('div');
+      sp.className='uspr '+(G.heroes.includes(u)?'h':'e')+(u.acted?' acted':'');
+      sp.textContent=u.abbr;
+      const hb=document.createElement('div'); hb.className='uhp';
+      const hf=document.createElement('div');
+      const pct=Math.round(u.hp/u.mhp*100);
+      hf.className='uhpf '+(pct<25?'crit':pct<50?'low':'ok');
+      hf.style.width=pct+'%'; hb.appendChild(hf); sp.appendChild(hb); div.appendChild(sp);
+    } else {
+      const d=document.createElement('div'); d.className='tdec';
+      d.textContent=t==='forest'?'T':t==='mountain'?'^':t==='water'?'~':t==='ruins'?'+':'';
+      div.appendChild(d);
+    }
+    fg.appendChild(div);
+  }
+}
+
+function tileClick(i) {
+  if(G.phase!=='hero'||G.busy) return;
+  const sc=SCENARIOS.find(x=>x.id===G.activeSc);
+  const r=Math.floor(i/sc.cols),c=i%sc.cols,s=G.sel;
+  if(!s){ const h=heroAt(r,c); if(h&&!h.acted) selHero(h); return; }
+  if(G.mode==='move'){
+    if(getMv().includes(i)&&!anyAt(r,c)){ s.r=r; s.c=c; s.ap=Math.max(0,s.ap-1); log(`${s.n} advances.`); G.mode=null; renderBattle(); renderSide(); }
+    else { const h=heroAt(r,c); if(h) selHero(h); }
+  } else if(G.mode==='attack'){
+    const e=G.enemies.find(x=>x.r===r&&x.c===c&&x.hp>0);
+    if(e&&dist(s,e)<=1){ const d=Math.max(1,s.atk+ri(-2,3)); e.hp=Math.max(0,e.hp-d); s.ap=Math.max(0,s.ap-2); log(`${s.n} strikes ${e.n} for ${d}!`,'dmg'); if(e.hp<=0) log(`${e.n} falls.`,'hi'); s.acted=true; G.mode=null; checkEnd(); renderBattle(); renderSide(); }
+    else { const h=heroAt(r,c); if(h) selHero(h); }
+  } else { const h=heroAt(r,c); if(h) selHero(h); }
+}
+
+function selHero(h){ G.sel=h; G.mode=null; renderBattle(); renderSide(); }
+
+function setMode(m){ if(!G.sel||G.sel.acted||G.phase!=='hero') return; G.mode=G.mode===m?null:m; renderBattle(); renderSide(); }
+
+function doAbility(){
+  const s=G.sel; if(!s||s.acted||G.phase!=='hero') return;
+  if(s.abt==='mp'&&s.mp<s.abc){ log('Insufficient MP.','sys'); return; }
+  if(s.abt==='ap'&&s.ap<s.abc){ log('Insufficient AP.','sys'); return; }
+  const c=s.abc;
+  if(s.ab==='Heal'){ const t=G.heroes.filter(h=>h.hp>0).reduce((a,b)=>b.hp/b.mhp<a.hp/a.mhp?b:a); const amt=ri(10,18); t.hp=Math.min(t.mhp,t.hp+amt); s.mp-=c; log(`Goldmoon's light restores ${amt} HP to ${t.n}.`,'hel'); }
+  else if(s.ab==='Fireball'){ const alive=G.enemies.filter(e=>e.hp>0); if(!alive.length){ log('No targets.','sys'); return; } alive.slice(0,Math.min(3,alive.length)).forEach(e=>{ const d=ri(12,20); e.hp=Math.max(0,e.hp-d); log(`Fireball — ${e.n} takes ${d}.`,'mag'); if(e.hp<=0) log(`${e.n} falls.`,'hi'); }); s.mp-=c; }
+  else if(s.ab==='Twin Shot'){ const tg=G.enemies.filter(e=>e.hp>0&&dist(s,e)<=5); if(!tg.length){ log('No targets in range.','sys'); return; } tg.slice(0,2).forEach(e=>{ const d=ri(8,14); e.hp=Math.max(0,e.hp-d); log(`Arrow — ${e.n} takes ${d}.`,'dmg'); if(e.hp<=0) log(`${e.n} falls.`,'hi'); }); s.mp-=c; }
+  else if(s.ab==='Shield Bash'){ const adj=G.enemies.filter(e=>e.hp>0&&dist(s,e)<=1); if(!adj.length){ log('No adjacent foe.','sys'); return; } const t=adj[0]; const d=s.atk+ri(4,8); t.hp=Math.max(0,t.hp-d); s.ap-=c; log(`Shield Bash — ${t.n} takes ${d}.`,'dmg'); if(t.hp<=0) log(`${t.n} falls.`,'hi'); }
+  else if(s.ab==='Backstab'){ const adj=G.enemies.filter(e=>e.hp>0&&dist(s,e)<=1); if(!adj.length){ log('No adjacent foe.','sys'); return; } const t=adj[0]; const d=ri(16,26); t.hp=Math.max(0,t.hp-d); s.ap-=c; log(`Backstab — ${t.n} takes ${d} critical.`,'mag'); if(t.hp<=0) log(`${t.n} falls.`,'hi'); }
+  s.acted=true; G.mode=null; checkEnd(); renderBattle(); renderSide();
+}
+
+function doWait(){ if(!G.sel||G.sel.acted||G.phase!=='hero') return; log(`${G.sel.n} holds position.`,'sys'); G.sel.acted=true; G.mode=null; renderBattle(); renderSide(); }
+
+function endTurn(){
+  if(G.phase!=='hero'||G.busy) return;
+  G.heroes.forEach(h=>{h.acted=false;h.ap=h.map;});
+  G.phase='enemy'; G.sel=null; G.mode=null; G.busy=true;
+  document.getElementById('b-phase').textContent='Enemy Phase';
+  document.getElementById('b-phase').className='ptag enemy';
+  log('— Enemy moves —','sys'); renderBattle(); renderSide();
+  runEnemies();
+}
+
+function runEnemies(){
+  const alive=G.enemies.filter(e=>e.hp>0); let i=0;
+  function next(){
+    if(i>=alive.length){
+      G.round++; G.phase='hero'; G.busy=false;
+      G.heroes.forEach(h=>{h.acted=false;h.ap=h.map;});
+      document.getElementById('b-round').textContent='Round '+G.round;
+      document.getElementById('b-phase').textContent='Hero Phase';
+      document.getElementById('b-phase').className='ptag hero';
+      log('Round '+G.round+' — your move.','hi'); renderBattle(); renderSide(); checkEnd(); return;
+    }
+    const e=alive[i++];
+    const lh=G.heroes.filter(h=>h.hp>0).sort((a,b)=>dist(e,a)-dist(e,b));
+    if(!lh.length){ next(); return; }
+    const t=lh[0];
+    if(dist(e,t)<=1){ const d=Math.max(1,e.atk+ri(-3,2)); t.hp=Math.max(0,t.hp-d); log(`${e.n} strikes ${t.n} for ${d}.`,'dmg'); if(t.hp<=0) log(`${t.n} has fallen.`,'hi'); }
+    else { const dr=Math.sign(t.r-e.r),dc=Math.sign(t.c-e.c); if(dr&&!anyAt(e.r+dr,e.c)) e.r+=dr; else if(dc&&!anyAt(e.r,e.c+dc)) e.c+=dc; }
+    renderBattle(); setTimeout(next,320);
+  }
+  setTimeout(next,350);
+}
+
+function checkEnd(){
+  if(G.enemies.every(e=>e.hp<=0)){
+    const sc=SCENARIOS.find(s=>s.id===G.activeSc);
+    if(!G.completed.includes(G.activeSc)){ G.completed.push(G.activeSc); G.wins++; sc.unlocks.forEach(u=>{if(!G.unlocked.includes(u))G.unlocked.push(u);}); }
+    const fin=sc.id==='finale';
+    showOv('⚔',fin?'Ansalon Freed':'Victory',fin?'The War of the Lance is won. The darkness retreats.':sc.name+' secured. The road ahead is open.',fin?'Play Again':'Return to Map');
+  } else if(G.heroes.every(h=>h.hp<=0)){
+    showOv('†','Defeat','The heroes have fallen. Ansalon mourns — but the war is not over.','Retry');
+  }
+}
+
+function showOv(icon,title,body,btn){ document.getElementById('oi').textContent=icon; document.getElementById('ot').textContent=title; document.getElementById('ob').textContent=body; document.getElementById('oa').textContent=btn; document.getElementById('ov').classList.add('show'); }
+
+function ovAct(){
+  const btn=document.getElementById('oa').textContent;
+  if(btn==='Retry') launchBattle();
+  else if(btn==='Play Again'){ resetGame(); goTitle(); }
+  else { document.getElementById('ov').classList.remove('show'); G.selNode=null; document.getElementById('node-info').style.display='none'; goMap(); }
+}
+
+function renderSide(){
+  const pRow=document.getElementById('portraits');
+  pRow.innerHTML=G.heroes.map(h=>{
+    const pct=Math.round(h.hp/h.mhp*100);
+    return `<div class="ppip ${G.sel===h?'on':''} ${h.acted?'done':''}" onclick="selById('${h.id}')" title="${h.n}">
+      <span class="ppip-a">${h.abbr}</span>
+      <div class="ppip-hp"><div class="ppip-hf ${pct<25?'crit':pct<50?'low':'ok'}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+  const s=G.sel;
+  if(!s){
+    document.getElementById('hi-name').textContent='Select a hero';
+    document.getElementById('hi-cls').textContent='Choose a portrait above';
+    ['f-hp','f-mp','f-ap'].forEach(id=>document.getElementById(id).style.width='0%');
+    ['v-hp','v-mp','v-ap'].forEach(id=>document.getElementById(id).textContent='—');
+    ['a-mv','a-at','a-ab','a-wt'].forEach(id=>document.getElementById(id).disabled=true);
+    return;
+  }
+  document.getElementById('hi-name').textContent=s.n;
+  document.getElementById('hi-cls').textContent=s.cls;
+  document.getElementById('f-hp').style.width=Math.round(s.hp/s.mhp*100)+'%';
+  document.getElementById('f-mp').style.width=s.mmp>0?Math.round(s.mp/s.mmp*100)+'%':'0%';
+  document.getElementById('f-ap').style.width=Math.round(s.ap/s.map*100)+'%';
+  document.getElementById('v-hp').textContent=s.hp+'/'+s.mhp;
+  document.getElementById('v-mp').textContent=s.mp+'/'+s.mmp;
+  document.getElementById('v-ap').textContent=s.ap+'/'+s.map;
+  const acted=s.acted||G.phase!=='hero';
+  document.getElementById('a-mv').disabled=acted||s.ap<1;
+  document.getElementById('a-at').disabled=acted||s.ap<2;
+  document.getElementById('a-ab').disabled=acted||(s.abt==='mp'?s.mp<s.abc:s.ap<s.abc);
+  document.getElementById('a-wt').disabled=acted;
+  document.getElementById('a-mv').className='abtn'+(G.mode==='move'?' on':'');
+  document.getElementById('a-at').className='abtn'+(G.mode==='attack'?' on':'');
+  document.getElementById('a-ab').className='abtn ab'+(G.mode==='ability'?' on':'');
+  document.getElementById('ab-n').textContent=s.ab;
+  document.getElementById('ab-c').textContent=s.abc+(s.abt==='mp'?' MP':' AP');
+}
+
+function selById(id){ const h=G.heroes.find(x=>x.id===id); if(h) selHero(h); }
+
+/* INIT */
+renderSlide();
+</script>
